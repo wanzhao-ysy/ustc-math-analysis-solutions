@@ -54,7 +54,7 @@ jobs:
                   echo "PDF_NAME=$PDF_NAME" >> $GITHUB_ENV
                   test -f "$PDF_NAME"
 
-            - name: Create version tag
+            - name: Set release name
               run: |
                   TAG_NAME="nightly-${DATE}"
                   RLS_NAME='"Lecture Notes on Mathematical Analysis (Volumes I & II)" Exercise Solutions Nightly '"$DATE"
@@ -62,18 +62,12 @@ jobs:
                   echo "TAG_NAME=$TAG_NAME" >> $GITHUB_ENV
                   echo "RLS_NAME=$RLS_NAME" >> $GITHUB_ENV
 
-                  git fetch --tags
-                  if git rev-parse "$TAG_NAME" >/dev/null 2>&1; then
-                    echo "Tag $TAG_NAME already exists. Skipping tag creation."
-                  else
-                    git tag $TAG_NAME
-                    git push origin $TAG_NAME
-                  fi
-
             - name: Create and Publish Release
               uses: softprops/action-gh-release@v3
               with:
                   tag_name: ${{ env.TAG_NAME }}
+                  # 标签在发布成功时才创建，发布失败的话第二天会重试
+                  target_commitish: ${{ github.sha }}
                   name: ${{ env.RLS_NAME }}
                   files: ${{ env.PDF_NAME }}
                   prerelease: true
