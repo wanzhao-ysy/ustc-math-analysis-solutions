@@ -2,12 +2,31 @@ name: Nightly PDF Release
 
 on:
     schedule:
-        # 每天 UTC 00:00（北京时间 08:00）自动触发
+        # 每天 UTC 00:00（北京时间 08:00）自动触发，没有新提交时跳过构建
         - cron: "0 0 * * *"
     workflow_dispatch:
 
 jobs:
+    check:
+        runs-on: ubuntu-latest
+        outputs:
+            build: ${{ steps.check.outputs.build }}
+        steps:
+            # 当前提交已有 nightly 标签，说明已经发布过；手动触发时始终构建
+            - name: Check for new commits
+              id: check
+              run: |
+                  TAGS=$(git ls-remote --tags "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" 'nightly-*')
+                  if [[ "$GITHUB_EVENT_NAME" == "schedule" && "$TAGS" == *"$GITHUB_SHA"* ]]; then
+                    echo "No new commits since the last nightly. Skipping."
+                    echo "build=false" >> "$GITHUB_OUTPUT"
+                  else
+                    echo "build=true" >> "$GITHUB_OUTPUT"
+                  fi
+
     nightly-release:
+        needs: check
+        if: needs.check.outputs.build == 'true'
         permissions:
             contents: write
         runs-on: ubuntu-latest

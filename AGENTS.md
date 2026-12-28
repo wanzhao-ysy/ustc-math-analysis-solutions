@@ -205,7 +205,7 @@ latexmk -C
 | 工作流文件                       | 触发条件                               | 目标与产物                                                                                      |
 | :------------------------------- | :------------------------------------- | :---------------------------------------------------------------------------------------------- |
 | `.github/workflows/l3build.yaml` | 任何分支的 `push` 事件                 | 自动化提取 Push 包含的所有 Commit 范围，逐 commit 执行 `l3build doc` 验证编译正确性             |
-| `.github/workflows/nightly.yaml` | 每日 UTC 00:00 定时 / 手动调度         | 编译最新 `main` 分支生成 `ustc-math-analysis-solutions_nightly_YYYY-MM-DD.pdf` 并发布为预发布版 |
+| `.github/workflows/nightly.yaml` | 每日 UTC 00:00 定时 / 手动调度         | 有新提交时编译最新 `main` 分支（手动调度始终编译），生成 `ustc-math-analysis-solutions_nightly_YYYY-MM-DD.pdf` 并发布为预发布版 |
 | `.github/workflows/release.yaml` | 修改 `announcement.md` 推送 / 手动调度 | 从 `build.lua` 提取版本号，编译生成正式 Release PDF，自动打 Tag 并发布                          |
 
 ### 8.2 质量保证检查清单（提交前自检）
